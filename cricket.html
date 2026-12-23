@@ -648,6 +648,7 @@ const Game = {
   needle: 50, nDir: 1, nSpd: 1.5,
   bPos: new THREE.Vector3(), bVel: new THREE.Vector3(),
   bounced: false, swingAnim: 0, stateTimer: 0,
+  deliveryResolved: false, hitRegistered: false, ballHit: false,
   safetyTimer: null,
   camTarget: new THREE.Vector3(-0.5, 3.4, 15.2),
   camLook: new THREE.Vector3(0, 1.0, -4),
@@ -749,6 +750,9 @@ const Game = {
     trailPoints = [];
     this.bounced = false;
     this.swingAnim = 0;
+    this.deliveryResolved = false;
+    this.hitRegistered = false;
+    this.ballHit = false;
   },
   setShot(s) {
     this.shot = s;
@@ -834,11 +838,183 @@ const Game = {
   },
   onAction() {
     SFX.getCtx();
-    if (this.state === 'READY') {
+    if (this.state === 'READY' && !this.deliveryResolved) {
       this.startDelivery();
-    } else if (this.state === 'BOWLING' && this.isPlayerBatting()) {
+    } else if (this.state === 'BOWLING' && this.isPlayerBatting() && !this.hitRegistered && !this.deliveryResolved) {
       this.executePlayerSwing();
     }
+  },
+  buildDeliverySpec() {
+    const types = this.isPlayerBatting()
+      ? ['yorker', 'bouncer', 'slower', 'knuckle', 'spin', 'flipper']
+      : [this.bowlType];
+    const type = types[Math.floor(Math.random() * types.length)];
+    const lines = ['off', 'middle', 'leg'];
+    const line = this.isPlayerBatting()
+      ? lines[Math.floor(Math.random() * lines.length)]
+      : this.bowlLine;
+
+    const lineX = line === 'off' ? 0.55 : line === 'leg' ? -0.55 : 0.08;
+    const specs = {
+      yorker:  { speed: 0.34, bounce: 0.045, spin: 0.0025,  color: 0xff6b6b, yStart: 1.55, meterSpd: 1.72 },
+      bouncer: { speed: 0.32, bounce: 0.23,  spin: -0.0018, color: 0xfde047, yStart: 2.15, meterSpd: 1.58 },
+      slower:  { speed: 0.22, bounce: 0.10,  spin: 0.003,   color: 0x38bdf8, yStart: 1.85, meterSpd: 1.24 },
+      knuckle: { speed: 0.24, bounce: 0.12,  spin: -0.011,  color: 0xc084fc, yStart: 1.8,  meterSpd: 1.48 },
+      spin:    { speed: 0.25, bounce: 0.11,  spin: -0.017,  color: 0x4ade80, yStart: 1.9,  meterSpd: 1.40 },
+      flipper: { speed: 0.29, bounce: 0.06,  spin: 0.014,   color: 0xfb923c, yStart: 1.7,  meterSpd: 1.65 }
+    };
+    const s = specs[type] || specs.yorker;
+    return { type, line, lineX, ...s };
+  },
+  startDelivery() {
+    this.resetBallScene();
+    const spec = this.buildDeliverySpec();
+    this.activeDelivery = spec;
+
+    trailLine.material.color.setHex(spec.color);
+    this.needle = Math.random() < 0.5 ? 10 : 90;
+    this.nDir = this.needle < 50 ? 1 : -1;
+    this.nSpd = spec.meterSpd;
+
+    this.bPos.set(spec.lineX * 0.45, spec.yStart, -9.2);
+    this.bVel.set(-spec.lineX * 0.01, -0.04, spec.speed);
+    ballMesh.visible = true;
+    ballShadow.visible = true;
+    trailLine.visible = true;
+    trailPoints = [];
+
+    this.setState('BOWLING');
+    this.setComm(this.isPlayerBatting()
+      ? `${spec.type.toUpperCase()} (${spec.line})! Tap HIT in the GREEN zone!`
+      : `Bowling ${spec.type.toUpperCase()} on ${spec.line} stump...`);
+
+    const timeoutMs = this.isPlayerBatting() ? 2250 : 1180;
+    this.safetyTimer = setTimeout(() => {
+      if (this.state !== 'BOWLING' || this.deliveryResolved) return;
+      if (this.isPlayerBatting()) this.executePlayerSwing(true);
+      else this.executeAIBatterSwing();
+    }, timeoutMs);
+  },
+  shotMatchupBonus(shot, deliveryType, deliveryLine) {
+    if (deliveryType === 'bouncer' && (shot === 'hook' || shot === 'pull')) return 14;
+    if (deliveryType === 'yorker' && shot === 'loft') return -10;
+    if (deliveryLine === 'off' && shot === 'cut') return 14;
+    if ((deliveryType === 'slower' || deliveryType === 'knuckle') && shot === 'def') return 10;
+    return 0;
+  },
+  executePlayerSwing(forcedMiss = false) {
+    if (this.state !== 'BOWLING' || this.hitRegistered || this.deliveryResolved) return;
+    this.hitRegistered = true;
+    this.ballHit = true;
+    this.deliveryResolved = true;
+    if (this.safetyTimer) { clearTimeout(this.safetyTimer); this.safetyTimer = null; }
+    this.setState('SWINGING');
+    this.swingAnim = 1.0;
+    SFX.batSwing();
+    this.balls++;
+
+    const spec = this.activeDelivery;
+    const rawDist = forcedMiss ? 99 : Math.abs(this.needle - 50);
+    const bonus = this.shotMatchupBonus(this.shot, spec.type, spec.line);
+    const effDist = Math.max(0, rawDist - bonus);
+
+    const dirMap = { leg: -0.68, off: 0.68, straight: (Math.random() - 0.5) * 0.24 };
+    const dirX = dirMap[this.dir] ?? 0;
+
+    if (effDist <= 16.5) {
+      SFX.batHit(1.25);
+      const isSix = this.shot === 'loft' || this.shot === 'hook' || (this.shot === 'pull' && Math.random() < 0.6);
+      if (isSix) {
+        this.runs += 6; this.sixes++; this.history.push(6);
+        this.bPos.set(0, 1.05, 8.2);
+        this.bVel.set(dirX * 0.46, 0.43, -0.64);
+        this.showBanner('SIX! 6', `${this.shot.toUpperCase()} 🚀`);
+        this.setComm(`MASSIVE SIX with a ${this.shot} against the ${spec.type}!`);
+        SFX.cheer(true); this.spawnConfetti(36);
+      } else {
+        this.runs += 4; this.fours++; this.history.push(4);
+        this.bPos.set(0, 0.55, 8.2);
+        this.bVel.set(dirX * 0.52, 0.16, -0.68);
+        this.showBanner('FOUR! 4', `${this.shot.toUpperCase()} 💥`);
+        this.setComm(`CRACKING FOUR! ${this.shot.toUpperCase()} beat the infield!`);
+        SFX.cheer(false);
+      }
+    } else if (effDist <= 30) {
+      SFX.batHit(0.9);
+      const outRuns = this.shot === 'def' ? 1 : (Math.random() < 0.55 ? 2 : 1);
+      this.runs += outRuns; this.history.push(outRuns);
+      this.bPos.set(0, 0.6, 8.2);
+      this.bVel.set(dirX * 0.34, 0.14, -0.42);
+      this.showBanner(`${outRuns} RUN${outRuns>1?'S':''}`, 'Good Contact');
+      this.setComm(`Good ${this.shot} for ${outRuns}.`);
+    } else if (effDist <= 42) {
+      SFX.batHit(0.6);
+      const outRuns = Math.random() < 0.62 ? 1 : 0;
+      this.runs += outRuns; this.history.push(outRuns);
+      this.bPos.set(0, 0.55, 8.2);
+      this.bVel.set(dirX * 0.2, 0.09, -0.24);
+      this.showBanner(outRuns ? '1 RUN' : 'DOT BALL', outRuns ? 'Quick Single' : 'Mistimed');
+      this.setComm(outRuns ? 'Scrambled 1 run.' : 'Dot ball — mistimed shot.');
+    } else {
+      this.triggerWicket(`${spec.type.toUpperCase()} BOWLED!`, 'Stumps Shattered! 💔');
+    }
+
+    this.updateHUD();
+    this.setState('BALL_IN_AIR');
+    this.safetyTimer = setTimeout(() => this.finishBall(), 1250);
+  },
+  executeAIBatterSwing() {
+    if (this.state !== 'BOWLING' || this.hitRegistered || this.deliveryResolved) return;
+    this.hitRegistered = true;
+    this.ballHit = true;
+    this.deliveryResolved = true;
+    if (this.safetyTimer) { clearTimeout(this.safetyTimer); this.safetyTimer = null; }
+    this.setState('SWINGING');
+    this.swingAnim = 1.0;
+    SFX.batSwing();
+    this.balls++;
+
+    const spec = this.activeDelivery;
+    // Balanced, competitive AI batting distribution scaled by delivery variety
+    const wicketChance = { yorker: 0.14, flipper: 0.13, bouncer: 0.12, knuckle: 0.12, spin: 0.10, slower: 0.09 }[spec.type] || 0.11;
+    const pacingBoost = this.overs >= 50 ? 0.04 : this.overs >= 20 ? 0.08 : 0.12;
+    const r = Math.random();
+    const dirX = (Math.random() - 0.5) * 1.15;
+
+    if (r < wicketChance) {
+      this.triggerWicket(`WICKET! ${spec.type.toUpperCase()}`, 'Clean Bowled! 🎯');
+    } else if (r < wicketChance + 0.22) {
+      this.history.push(0);
+      this.bPos.set(0, 0.45, 8.2);
+      this.bVel.set(dirX * 0.16, 0.07, -0.18);
+      this.showBanner('DOT BALL', `Tight ${spec.type}!`);
+      this.setComm(`Dot ball! AI defended your ${spec.type}.`);
+    } else if (r < wicketChance + 0.62) {
+      const outRuns = r < wicketChance + 0.44 ? 1 : (r < wicketChance + 0.57 ? 2 : 3);
+      this.runs += outRuns; this.history.push(outRuns);
+      this.bPos.set(0, 0.58, 8.2);
+      this.bVel.set(dirX * 0.32, 0.14, -0.38);
+      this.showBanner(`${outRuns} RUN${outRuns>1?'S':''}`, 'AI Rotation');
+      this.setComm(`AI rotates strike for ${outRuns}.`);
+    } else if (r < wicketChance + 0.85 + pacingBoost * 0.5) {
+      this.runs += 4; this.fours++; this.history.push(4);
+      SFX.batHit(1.05);
+      this.bPos.set(0, 0.55, 8.2);
+      this.bVel.set(dirX * 0.52, 0.17, -0.64);
+      this.showBanner('FOUR! 4', 'AI Boundary');
+      this.setComm(`AI drills ${spec.type} to the boundary for 4!`);
+    } else {
+      this.runs += 6; this.sixes++; this.history.push(6);
+      SFX.batHit(1.25);
+      this.bPos.set(0, 1.05, 8.2);
+      this.bVel.set(dirX * 0.46, 0.42, -0.62);
+      this.showBanner('SIX! 6', 'AI Maximum');
+      this.setComm(`AI launches your ${spec.type} for SIX!`);
+    }
+
+    this.updateHUD();
+    this.setState('BALL_IN_AIR');
+    this.safetyTimer = setTimeout(() => this.finishBall(), 1250);
   },
   buildDeliverySpec() {
     const types = this.isPlayerBatting()
@@ -1018,6 +1194,7 @@ const Game = {
     this.bVel.set((Math.random() - 0.5) * 0.18, 0.12, 0.22);
   },
   finishBall() {
+    if (this.state === 'MENU' || this.state === 'RESULT') return;
     this.setState('RESULT');
     const maxB = this.overs * 6;
     const targetReached = this.innings === 2 && this.target !== null && this.runs >= this.target;
@@ -1084,13 +1261,43 @@ const Game = {
     requestAnimationFrame(() => this.loop());
 
     // Moving timing needle during BOWLING (batting mode)
-    if (this.state === 'BOWLING') {
+    if (this.state === 'BOWLING' && !this.deliveryResolved) {
       if (this.isPlayerBatting()) {
-        this.needle += this.nDir * this.nSpd * 1.35;
+        this.needle += this.nDir * this.nSpd * 1.42;
         if (this.needle >= 100) { this.needle = 100; this.nDir = -1; }
         if (this.needle <= 0) { this.needle = 0; this.nDir = 1; }
         document.getElementById('needle').style.left = this.needle + '%';
       }
+
+      // Bowler runup animation
+      this.stateTimer += 0.028;
+      bowlerGroup.position.z = -14.2 + Math.min(1, this.stateTimer * 2.4) * 5.2;
+      bowlerArm.rotation.x = -this.stateTimer * Math.PI * 3;
+
+      // Single-bounce ball physics toward batter with delivery-specific spin/bounce
+      const spec = this.activeDelivery;
+      this.bPos.add(this.bVel);
+      this.bVel.y -= 0.0045;
+      if (this.bounced) this.bPos.x += spec.spin;
+      if (!this.bounced && this.bPos.y <= 0.15) {
+        this.bounced = true; this.bPos.y = 0.15; this.bVel.y = spec.bounce;
+        SFX.bounce();
+      } else if (this.bounced && this.bPos.y < 0.13) {
+        // Clamp post-bounce so the ball skids smoothly without double-tipping
+        this.bPos.y = 0.13;
+        this.bVel.y = Math.max(0, this.bVel.y);
+      }
+      if (this.bPos.z >= 9.4) {
+        if (this.isPlayerBatting()) this.executePlayerSwing(true);
+        else this.executeAIBatterSwing();
+      }
+    }
+
+    // Snappy bat swing arc
+    if (this.swingAnim > 0) {
+      this.swingAnim = Math.max(0, this.swingAnim - 0.14);
+      batPivot.rotation.x = 0.6 - Math.sin(this.swingAnim * Math.PI) * 2.15;
+    }
 
       // Bowler runup animation
       this.stateTimer += 0.025;
