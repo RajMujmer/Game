@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game Night</title>
+<meta name="claude:search" content="Three phone-friendly games in one page: a property trading board game like Monopoly, Ludo and cricket. Play the computer or friends, with saved match records.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef3ff;--card:#fff;--ink:#18204a;--line:#bcc7ea;--hi:#4b3fd6;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121635;--card:#1e2450;--ink:#eef1ff;--line:#414a86;--hi:#8f85ff;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#121635;--card:#1e2450;--ink:#eef1ff;--line:#414a86;--hi:#8f85ff;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:500 16px 'Baloo 2',system-ui,sans-serif;touch-action:manipulation}
+main{max-width:460px;margin:auto;padding:12px;text-align:center}h1,h2{margin:4px 0 10px;font-weight:800}
+button{font:800 16px 'Baloo 2',system-ui,sans-serif;border:0;border-radius:12px;padding:10px 16px;margin:4px;background:var(--hi);color:#fff}
+button:disabled{opacity:.4}.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.tile{display:block;width:100%;text-align:left;padding:18px;margin:10px 0;font-size:20px;border-radius:18px}
+.box{background:var(--card);border-radius:14px;padding:10px;margin:8px 0;min-height:48px}
+canvas{width:100%;max-width:100%;border-radius:12px;touch-action:none}
+.board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));gap:2px;aspect-ratio:1}
+.sq{background:var(--card);border-top:5px solid var(--line);font-size:8px;line-height:1.1;overflow:hidden;border-radius:4px;padding:1px}
+.pop{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:7;pointer-events:none;background:linear-gradient(135deg,#ffd23f,#ff7a59);color:#18204a;border:4px solid #fff;border-radius:20px;padding:16px 22px;font-weight:800;font-size:24px;text-align:center;width:max-content;max-width:88vw;box-shadow:0 10px 30px #0008;animation:pop 1.5s forwards}@keyframes pop{0%{scale:.3;opacity:0}15%{scale:1.1;opacity:1}25%,80%{scale:1;opacity:1}100%{opacity:0}}
+.mid{grid-area:2/2/9/9;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:14px;padding:6px}
+.meter{position:relative;height:28px;border-radius:14px;margin:8px 0;background:linear-gradient(90deg,#d64545 0 30%,#e8b521 30% 43%,#23a45a 43% 57%,#e8b521 57% 70%,#d64545 70%)}
+.meter i{position:absolute;top:-4px;width:6px;height:36px;background:var(--ink);border-radius:3px}
+.four{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;background:#2746c9;padding:8px;border-radius:14px}
+.four button{aspect-ratio:1;margin:0;padding:0;border-radius:50%;background:var(--bg)}
+button{box-shadow:0 4px 0 #0004}button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #0004}.four button{box-shadow:inset 0 3px 6px #0005}.four .last{animation:fall .35s ease-in}@keyframes fall{from{transform:translateY(-120px)}}
+.tile span{display:inline-block;font-size:36px;float:left;margin-right:14px}.tile small{display:block;font:500 14px 'Baloo 2',sans-serif}
+.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:16px;background:#0007;z-index:5;font-size:120px;color:#fff}
+.cf{position:fixed;top:-12px;width:9px;height:14px;z-index:6;pointer-events:none;animation:cf 2.2s linear forwards}@keyframes cf{to{transform:translateY(105vh) rotate(720deg)}}
+details{margin:6px 0;font-size:14px}@media(prefers-reduced-motion:reduce){.cf{display:none}.four .last{animation:none}}
+.pawn{display:inline-block;width:13px;height:11px;margin:7px 1px 0;position:relative;background:var(--c);border-radius:6px 6px 2px 2px;border:1px solid #fff;box-shadow:0 2px 2px #0008}.pawn:before{content:'';position:absolute;width:9px;height:9px;left:1px;top:-8px;border-radius:50%;background:var(--c);border:1px solid #fff}.bld{font-size:11px;white-space:nowrap}
+body{background:radial-gradient(circle at 50% 0,#1f8a5b,#0b3d2c) fixed;color:#fff}.box,.sq,.alt,details{color:var(--ink)}details{background:var(--card);border-radius:12px;padding:8px}.board{background:#7a4a22;padding:6px;border-radius:12px;box-shadow:0 10px 24px #0009}.mid{background:#d9f2dd;color:#173a27;border-radius:6px}
+.die{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:120px;height:120px;padding:14px;border-radius:26px;background:linear-gradient(145deg,#fff,#cfd3e6);box-shadow:inset -6px -8px 12px #0003,10px 14px 0 #9aa0bd,14px 24px 30px #000a;animation:roll .3s linear infinite}.die i{width:22px;height:22px;place-self:center;border-radius:50%}.die i.on{background:radial-gradient(circle at 35% 35%,#555,#000)}@keyframes roll{50%{rotate:14deg;scale:.92}}
+.sq{background-image:linear-gradient(160deg,#fff6,#0000 60%);box-shadow:0 2px 0 #0006}canvas{box-shadow:0 12px 28px #000a;border:4px solid #e8c873}
+</style></head><body><main id="app"></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const app=document.getElementById('app'),R=n=>Math.random()*n|0,$=id=>document.getElementById(id);
+const COL=['#e0454f','#23a45a','#e8a915','#2f6fe4'],NAME=['Red','Green','Yellow','Blue'];
+let gen=0,solo=true,onKey=null;
+const later=(f,ms)=>{const g=gen;setTimeout(()=>g===gen&&f(),ms)};
+const who=i=>solo?(i?'Computer':'You'):'Player '+(i+1);
+let sound=true,ac,hard=false;
+function sfx(f=440,d=.08){if(!sound)return;try{ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.08;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const buzz=n=>{try{sound&&navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+function dice(v,done){const o=document.createElement('div');o.className='ov';app.append(o);let n=0;const spin=()=>{const last=n++>7;o.innerHTML=(last?v:v.map(()=>1+R(6))).map(k=>'<div class="die">'+[0,1,2,3,4,5,6,7,8].map(c=>`<i class="${['4','26','246','0268','02468','023568'][k-1].includes(c)?'on':''}"></i>`).join('')+'</div>').join('');sfx(200+n*30,.04);later(last?()=>{o.remove();done()}:spin,last?550:70)};spin()}
+function party(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>sfx(f,.25),i*130));buzz([80,50,150]);for(let i=0;i<60;i++){const c=document.createElement('div');c.className='cf';c.style.cssText=`left:${R(100)}vw;background:${COL[i%4]};animation-delay:${R(800)}ms`;document.body.append(c);setTimeout(()=>c.remove(),3200)}}
+const HELP={'City Tycoon':'Roll, buy cities and collect rent. Own two of the same colour to double rent, and upgrade for more. Build houses after owning a full colour set. Short of money? Mortgage or sell. Tap a square to see its rent. A 6 gives another turn.',Ludo:'Roll a 6 to leave home. Land on a rival to send them back. Grey and start squares are safe. Get all four tokens to the centre.',Cricket:'Batting: tap Face ball, then swipe on the ground as the ball reaches the bat. Swipe left or right to aim, tap for straight. Bowling: release in the green.',Snake:'Swipe or use arrows. Eat the food and avoid walls and yourself. Gold food is worth 3.','Four in a Row':'Take turns dropping discs. Line up four in any direction.'};
+function page(title,html,restart){gen++;onKey=null;app.innerHTML=`<div><button class="alt" id="home">Menu</button>${restart?'<button class="alt" id="again">New game</button>':''}</div><h2>${title}</h2>${html}`;if(HELP[title])app.insertAdjacentHTML('beforeend',`<details><summary>How to play</summary>${HELP[title]}</details>`);$('home').onclick=menu;if(restart)$('again').onclick=restart;scrollTo(0,0)}
+let recs=[];try{recs=JSON.parse(localStorage.fgbRec)||[]}catch(e){}
+function rec(g,r){recs=[[g,r,new Date().toLocaleDateString()],...recs].slice(0,50);try{localStorage.fgbRec=JSON.stringify(recs)}catch(e){}}
+function records(){page('Records',['Tycoon','Ludo','Cricket'].map(g=>`<b>${g}: ${recs.filter(r=>r[0]==g).length} matches</b><br>`).join('')+recs.map(r=>`<div class="box">${r[0]}: ${r[1]}<br><small>${r[2]}</small></div>`).join('')+'<button id="clr">Clear records</button>');$('clr').onclick=()=>{$('clr').textContent='Tap again to clear';$('clr').onclick=()=>{recs=[];try{localStorage.removeItem('fgbRec')}catch(e){}records()}}}
+function menu(){gen++;onKey=null;app.innerHTML=`<h1>Game Night</h1><button class="alt" id="mode"></button>`;
+const m=$('mode'),lab=()=>m.textContent=solo?'Playing vs computer (tap to change)':'Playing with friends (tap to change)';lab();m.onclick=()=>{solo=!solo;lab()};
+[['City Tycoon',tycoon],['Ludo',ludo],['Cricket',cricket]].forEach(([n,f],i)=>{const b=document.createElement('button');b.className='tile';b.style.background=['#0f8a7e','#d63b52','#24823f','#a4560c','#2f55d4'][i];b.innerHTML=`<span>${['🏙️','🎲','🏏','🐍','🔴'][i]}</span>${n}<small>${['Buy cities, collect rent','Race four tokens home','Toss, bat, bowl and chase','Eat, grow, beat your best','Outsmart your rival'][i]}</small>`;b.onclick=()=>{sfx(660);f()};app.append(b)});
+const s=document.createElement('button'),l=()=>s.textContent=sound?'🔊 Sound on':'🔇 Sound off';s.className='alt';l();const h=document.createElement('button'),hl=()=>h.textContent=hard?'Level: Hard':'Level: Easy';h.className='alt';hl();h.onclick=()=>{hard=!hard;hl()};app.append(h);const rb=document.createElement('button');rb.textContent='🏆 Records';rb.onclick=records;app.append(rb);s.onclick=()=>{sound=!sound;l();sfx()};app.append(s)}
+
+function pop(t){const o=document.createElement('div');o.className='pop';o.textContent=t;document.body.append(o);setTimeout(()=>o.remove(),1500)}
+const CITY='Patna Ranchi Indore Bhopal Raipur Jaipur Surat Nagpur Kanpur Lucknow Agra Pune Kochi Mysuru Goa Shimla Chennai Kolkata Hyderabad Bengaluru Delhi Mumbai'.split(' ');
+const BOARDS={'🇮🇳 India':CITY,'🌍 World':'Hanoi Lima Cairo Manila Athens Lisbon Rome Madrid Vienna Berlin Seoul Bangkok Istanbul Toronto Moscow Sydney Dubai Paris Tokyo Singapore London NewYork'.split(' '),'🏳️ Countries':'Nepal Bhutan Kenya Peru Egypt Chile Greece Turkey Mexico Spain Brazil Italy Korea Russia Canada France Germany UK China Japan USA India'.split(' '),'🚀 Space':'Moon Phobos Deimos Ceres Vesta Io Europa Titan Rhea Oberon Triton Charon Pluto Eris Uranus Neptune Mercury Venus Mars Saturn Jupiter Sun'.split(' ')};
+function tycoon(){page('Choose a board',Object.keys(BOARDS).map(k=>`<button class="tile">${k}</button>`).join(''));app.querySelectorAll('.tile').forEach((b,i)=>b.onclick=()=>setup(Object.values(BOARDS)[i]))}
+function setup(names){const o={money:2000,rounds:30,players:2,building:0},L={money:[1000,2000,3000,5000],rounds:[15,30,50,0],players:[2,3,4],building:[0,1]};
+const show=()=>{page('Game settings',Object.keys(L).map(k=>`<div class="box">${k[0].toUpperCase()+k.slice(1)}<br>${L[k].map(v=>`<button class="${o[k]==v?'':'alt'}" data-k="${k}" data-v="${v}">${k=='money'?'₹':''}${k=='building'?['Any property','Full colour set'][v]:v||'No limit'}</button>`).join('')}</div>`).join('')+'<button id="go">Start game</button>');
+app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{o[b.dataset.k]=+b.dataset.v;show()});$('go').onclick=()=>deal(names,o)};show()}
+function deal(names,o){let k=0;const S={0:'Start',8:'Jail visit',16:'Rest park',24:'Go to jail',3:'Chance',11:'Chance',19:'Chance',27:'Chance',6:'Tax',22:'Tax'},N=[],G={},price={};
+for(let i=0;i<32;i++){if(S[i])N[i]=S[i];else{N[i]=names[k]||CITY[k];G[i]=+'0011122233344455566677'[k];price[i]=60+i*10;k++}}
+const n=o.players,P=Array.from({length:n},(_,i)=>({i,cash:o.money,pos:0,jail:0,card:0,out:false})),own={},lv={},mo={};
+let t=0,round=1,pot=0,again=false,msg='Roll the die to start.';
+const bot=i=>solo&&i>0,nm=i=>solo?(i?'Computer'+(n>2?' '+i:''):'You'):'Player '+(i+1);
+const set=g=>Object.keys(G).filter(i=>G[i]==g),full=(g,p)=>set(g).every(i=>own[i]===p),built=i=>o.building?set(G[i]).some(j=>lv[j]):lv[i];
+const rent=i=>Math.round(price[i]*.15*(lv[i]?[0,5,10,20][lv[i]]:full(G[i],own[i])?2:1));
+const hc=i=>Math.round(price[i]/2),mine=p=>Object.keys(price).filter(i=>own[i]===p).map(Number);
+const canBuild=i=>(o.building?full(G[i],own[i])&&!set(G[i]).some(j=>mo[j])&&set(G[i]).every(j=>(lv[j]||0)>=(lv[i]||0)):!mo[i])&&(lv[i]||0)<3&&P[own[i]].cash>=hc(i);
+const build=i=>{P[own[i]].cash-=hc(i);lv[i]=(lv[i]||0)+1;sfx(880,.15)};
+const sellH=i=>{lv[i]--;P[own[i]].cash+=hc(i)/2|0};
+const mortgage=i=>{mo[i]=1;P[own[i]].cash+=hc(i)};
+const redeem=i=>{P[own[i]].cash-=Math.round(price[i]*.55);delete mo[i]};
+const sell=i=>{P[own[i]].cash+=mo[i]?price[i]*.1|0:price[i]*.6|0;delete own[i];delete mo[i]};
+page('City Tycoon','<div class="board" id="bd"></div><div class="box" id="cash"></div><div id="ctl"></div>',()=>deal(names,o));
+const pos=i=>i<9?[1,i+1]:i<17?[i-7,9]:i<25?[9,25-i]:[33-i,1];
+const btn=(s,f,c)=>{const b=document.createElement('button');b.textContent=s;b.onclick=f;if(c)b.className=c;$('ctl').append(b)};
+const clear=h=>$('ctl').innerHTML=h||'';
+function draw(){$('bd').innerHTML=N.map((s,i)=>{const[r,c]=pos(i);return`<div class="sq" data-i="${i}" style="grid-area:${r}/${c};${price[i]?'border-color:hsl('+G[i]*45+' 75% 50%);':''}${i in own?'background:'+COL[own[i]]+'55':''}">${{Start:'🏁',Chance:'❓',Tax:'💰','Jail visit':'🚔','Rest park':'🌳','Go to jail':'👮'}[s]||''}${s}<br>${mo[i]?'🔒':price[i]?'₹'+price[i]:''}<div class="bld">${['','🏠','🏠🏠','🏨'][lv[i]||0]}</div>${P.filter(p=>!p.out&&p.pos==i).map(p=>`<i class="pawn" style="--c:${COL[p.i]}"></i>`).join('')}</div>`}).join('')+`<div class="mid"><b>Round ${round}${o.rounds?'/'+o.rounds:''}</b>${msg}<small>Rest park pot ₹${pot}</small></div>`;
+$('bd').querySelectorAll('[data-i]').forEach(e=>e.onclick=()=>{const i=+e.dataset.i;if(price[i])pop(`${N[i]}: ₹${price[i]}, rent ₹${rent(i)}, house ₹${hc(i)}${i in own?', owner '+nm(own[i]):''}`)});
+$('cash').innerHTML=P.map(p=>`<div style="color:${COL[p.i]};font-weight:800">${p.i==t?'▶ ':''}${nm(p.i)}: ${p.out?'bankrupt':'₹'+p.cash+', '+mine(p.i).length+' properties'+(p.card?', jail card':'')}</div>`).join('')}
+function turn(){draw();clear();if(bot(t))return later(botTurn,900);
+const p=P[t];btn('🎲 '+nm(t)+': roll',roll);if(p.jail){btn('Pay ₹50 to leave jail',()=>{p.cash-=50;p.jail=0;settle(turn)});if(p.card)btn('Use jail card',()=>{p.card=0;p.jail=0;turn()})}
+mine(t).filter(canBuild).forEach(i=>btn(`🏗️ Build ${lv[i]==2?'hotel':'house'} in ${N[i]} ₹${hc(i)}`,()=>{build(i);turn()}));btn('🏠 My properties',()=>manage(turn),'alt');btn('🤝 Trade',trade,'alt')}
+function manage(back){draw();clear();const list=mine(t);if(!list.length)clear('<p>No properties yet.</p>');
+list.forEach(i=>{$('ctl').insertAdjacentHTML('beforeend',`<div class="box"><b>${N[i]}</b> rent ₹${mo[i]?0:rent(i)}<br></div>`);const box=$('ctl').lastChild;
+const add=(s,f)=>{const b=document.createElement('button');b.textContent=s;b.onclick=()=>{f();manage(back)};box.append(b)};
+if(canBuild(i))add((lv[i]==2?'Build hotel ₹':'Build house ₹')+hc(i),()=>build(i));
+if(lv[i])add('Sell building +₹'+(hc(i)/2|0),()=>sellH(i));
+if(!built(i)){if(!mo[i])add('Mortgage (girvi) +₹'+hc(i),()=>mortgage(i));else if(P[t].cash>=Math.round(price[i]*.55))add('Redeem ₹'+Math.round(price[i]*.55),()=>redeem(i));add('Sell +₹'+(mo[i]?price[i]*.1|0:price[i]*.6|0),()=>sell(i))}});
+btn('Done',back)}
+function trade(){clear('<p>Which property do you want?</p>');Object.keys(own).map(Number).filter(i=>own[i]!==t&&!built(i)).forEach(i=>btn(`${N[i]} (${nm(own[i])})`,()=>{clear(`<p>Offer for ${N[i]}</p>`);[1,1.5,2].forEach(m=>{const v=Math.round(price[i]*m);if(P[t].cash>=v)btn('Offer ₹'+v,()=>{const s=own[i],yes=()=>{P[t].cash-=v;P[s].cash+=v;own[i]=t;msg=N[i]+' traded';turn()},no=()=>{pop('Offer rejected');turn()};
+if(bot(s))return m>=(set(G[i]).filter(j=>own[j]===s).length>1?2:1.5)?yes():no();clear(`<p>${nm(s)}: sell ${N[i]} for ₹${v}?</p>`);btn('Accept',yes);btn('Reject',no,'alt')})});btn('Back',turn,'alt')},'alt'));btn('Back',turn)}
+function botTurn(){const p=P[t];mine(t).forEach(i=>{if(mo[i]&&p.cash>price[i]+400)redeem(i);if(canBuild(i)&&p.cash>hc(i)+300)build(i)});if(p.jail&&p.card){p.card=0;p.jail=0}roll()}
+function roll(){clear();const d=1+R(6);dice([d],()=>{const p=P[t];again=d==6;
+if(p.jail){if(d==6||++p.jail>3){if(d!=6)p.cash-=50;p.jail=0;again=false}else{msg=`${nm(t)} stays in jail (rolled ${d})`;return finish()}}
+let s=0;const hop=()=>{if(s++<d){p.pos=(p.pos+1)%32;if(!p.pos){p.cash+=200;pop('+₹200 salary')}sfx(400,.05);draw();return later(hop,150)}land(d)};hop()})}
+function land(d){const p=P[t],i=p.pos;msg=`${nm(t)} rolled ${d}: ${N[i]}`;
+if(price[i]){if(!(i in own)){if(bot(t))return p.cash>price[i]+100?buy(i,t,price[i]):auction(i);draw();clear();if(p.cash>=price[i])btn(`Buy ${N[i]} ₹${price[i]}`,()=>buy(i,t,price[i]));return btn('Auction it',()=>auction(i),'alt')}
+if(own[i]!==t&&!mo[i]){const r=rent(i);p.cash-=r;P[own[i]].cash+=r;pop(`💸 Rent ₹${r} to ${nm(own[i])}`)}}
+else if(N[i]=='Tax'){p.cash-=100;pot+=100;pop('Tax ₹100')}
+else if(i==16&&pot){p.cash+=pot;pop('🎉 Pot ₹'+pot);pot=0}
+else if(i==24){p.pos=8;p.jail=1;again=false;pop('🚔 Jail!')}
+else if(N[i]=='Chance'){const c=R(6);if(c==0){p.card=1;pop('🎫 Get out of jail card')}else if(c==1){P.forEach(q=>{if(q!=p&&!q.out){const v=Math.min(50,Math.max(0,q.cash));q.cash-=v;p.cash+=v}});pop('🎂 Birthday! Others pay you')}else if(c==2){p.pos=0;p.cash+=200;pop('➡️ Go to Start, +₹200')}else{const v=[250,-120,100][c-3];p.cash+=v;pop(['💎 Treasure','🔧 Repairs','🏦 Bank bonus'][c-3]+' ₹'+v)}}
+settle(finish)}
+function buy(i,p,v){own[i]=p;P[p].cash-=v;pop(`🎉 ${nm(p)} got ${N[i]} for ₹${v}`);sfx(880,.15);settle(finish)}
+function auction(i){let In=P.filter(p=>!p.out).map(p=>p.i),bid=0,lead=-1,k=0;
+const step=()=>{if(!In.length||In.length==1&&In[0]==lead)return lead<0?finish():buy(i,lead,bid);const a=In[k%In.length];if(a==lead){k++;return step()}const v=bid+50,pass=()=>{In=In.filter(x=>x!=a);step()},up=()=>{bid=v;lead=a;k++;step()};
+if(bot(a))return v<=price[i]*(set(G[i]).some(j=>own[j]===a)?1.3:.9)&&P[a].cash>=v+50?up():pass();
+msg=`Auction: ${N[i]}<br>${lead<0?'No bids':nm(lead)+' bids ₹'+bid}`;draw();clear(`<p>${nm(a)}, your bid?</p>`);if(P[a].cash>=v)btn('Bid ₹'+v,up);btn('Pass',pass,'alt')};step()}
+function settle(next){const p=P[t];draw();if(p.cash>=0)return next();
+if(bot(t)){mine(t).forEach(i=>{while(p.cash<0&&lv[i])sellH(i)});mine(t).forEach(i=>{if(p.cash<0&&!mo[i])mortgage(i)});mine(t).forEach(i=>{if(p.cash<0)sell(i)});if(p.cash<0)bust();return next()}
+const debt=()=>{if(p.cash>=0)return next();manage(debt);$('ctl').lastChild.remove();$('ctl').insertAdjacentHTML('afterbegin',`<p><b>You owe ₹${-p.cash}. Mortgage or sell to pay.</b></p>`);btn('Check payment',debt);btn('Declare bankrupt',()=>{bust();finish()},'alt')};debt()}
+function bust(){mine(t).forEach(i=>{delete own[i];delete lv[i];delete mo[i]});P[t].out=true;again=false;pop(nm(t)+' is bankrupt')}
+function finish(){const alive=P.filter(p=>!p.out);if(alive.length<2||solo&&P[0].out)return end();
+if(!again||P[t].out){const old=t;do t=(t+1)%n;while(P[t].out);if(t<old)round++}again=false;if(o.rounds&&round>o.rounds){round=o.rounds;return end()}later(turn,700)}
+function end(){const worth=p=>p.cash+mine(p.i).reduce((a,i)=>a+(mo[i]?price[i]/2:price[i])+(lv[i]||0)*hc(i),0);
+const w=P.filter(p=>!p.out).sort((a,b)=>worth(b)-worth(a))[0];msg=`🏆 ${nm(w.i)} wins, worth ₹${worth(w)|0}`;draw();clear();pop(msg);rec('Tycoon',`${nm(w.i)} won, ₹${worth(w)|0}, round ${round}`);if(!solo||!w.i)party()}
+turn()}
+
+function ludo(count){const on=count==2?[0,2]:count==3?[0,1,2]:[0,1,2,3];
+const T='1,6 2,6 3,6 4,6 5,6 6,5 6,4 6,3 6,2 6,1 6,0 7,0 8,0 8,1 8,2 8,3 8,4 8,5 9,6 10,6 11,6 12,6 13,6 14,6 14,7 14,8 13,8 12,8 11,8 10,8 9,8 8,9 8,10 8,11 8,12 8,13 8,14 7,14 6,14 6,13 6,12 6,11 6,10 6,9 5,8 4,8 3,8 2,8 1,8 0,8 0,7 0,6'.split(' ').map(s=>s.split(',').map(Number));
+const home=[k=>[1+k,7],k=>[7,1+k],k=>[13-k,7],k=>[7,13-k]],yard=[[0,0],[9,0],[9,9],[0,9]],safe=[0,8,13,21,26,34,39,47];
+const P=[0,1,2,3].map(()=>[-1,-1,-1,-1]);let t=0,die=0,can=[],sixes=0,done=false;
+const bot=()=>solo&&t>0;
+page('Ludo','<canvas id="cv" width="900" height="900"></canvas><div class="box" id="m"></div><button id="r">Roll dice</button>',()=>ludo(count));
+app.insertAdjacentHTML('beforeend','<div>New game with: '+[2,3,4].map(n=>`<button class="alt" data-n="${n}">${n} colours</button>`).join('')+'</div>');app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>ludo(+b.dataset.n));
+const x=$('cv').getContext('2d');x.scale(2,2);const say=s=>$('m').innerHTML=`<b style="color:${COL[t]}">${NAME[t]}${solo&&!t?' (you)':''}</b>: ${s}`;
+const cell=(c,k)=>k<0?[yard[c][0],yard[c][1]]:k<51?T[(k+c*13)%52]:k<56?home[c](k-51):[[6,7],[7,6],[8,7],[7,8]][c];
+const xy=(c,n)=>{const k=P[c][n];if(k<0)return[(yard[c][0]+2+n%2*2)*30,(yard[c][1]+2+(n>>1)*2)*30];const[a,b]=cell(c,k);return[a*30+15+(n%2*8-4),b*30+15+((n>>1)*8-4)]};
+function draw(){const f=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a*30,b*30,w*30,h*30);x.strokeStyle='#8a90b0';x.strokeRect(a*30,b*30,w*30,h*30)};
+f(0,0,15,15,'#fff');yard.forEach(([a,b],c)=>{f(a,b,6,6,COL[c]);f(a+1,b+1,4,4,'#fff')});T.forEach(([a,b],i)=>f(a,b,1,1,i%13==0?COL[i/13]:safe.includes(i)?'#c9cee6':'#fff'));
+home.forEach((h,c)=>{for(let k=0;k<5;k++)f(...h(k),1,1,COL[c])});['#c0392b','#1c8449','#c98f0a','#2457c5'].forEach((col,c)=>{x.beginPath();x.moveTo(225,225);const q=[[180,180],[270,180],[270,270],[180,270]],a=q[[3,0,1,2][c]],b=q[[0,1,2,3][c]];x.lineTo(...a);x.lineTo(...b);x.fillStyle=col;x.fill()});x.font='22px sans-serif';x.textAlign='center';x.textBaseline='middle';safe.forEach(i=>{x.fillStyle='#333';x.fillText('★',T[i][0]*30+15,T[i][1]*30+16)});
+P.forEach((p,c)=>on.includes(c)&&p.forEach((k,n)=>{const[a,b]=xy(c,n),hi=c==t&&can.includes(n);
+const O=(u,v,w,h,col)=>{x.beginPath();x.ellipse(u,v,w,h,0,0,7);x.fillStyle=col;x.fill()};
+if(hi){O(a,b,16,16,'#fff');x.lineWidth=3;x.strokeStyle='#111';x.stroke()}
+const G=x.createRadialGradient(a-4,b-8,1,a,b,18);G.addColorStop(0,'#fff');G.addColorStop(.35,COL[c]);G.addColorStop(1,'#222');
+O(a,b+10,11,4,'#0006');x.lineWidth=2;x.strokeStyle='#111';x.fillStyle=G;x.beginPath();x.moveTo(a-10,b+10);x.lineTo(a-4,b-4);x.lineTo(a+4,b-4);x.lineTo(a+10,b+10);x.closePath();x.fill();x.stroke();O(a,b-7,6,6,G);x.stroke();O(a-2,b-9,2,2,'#fff');x.lineWidth=1}))}
+function turn(again){can=[];if(!again){do t=(t+1)%4;while(!on.includes(t));sixes=0}draw();$('r').disabled=bot();say('roll the dice');if(bot())later(roll,700)}
+function roll(){$('r').disabled=true;const v=1+R(6);dice([v],()=>rolled(v))}
+function rolled(v){die=v;sixes=die==6?sixes+1:0;
+if(sixes==3){say('three sixes, turn lost');return later(()=>turn(),900)}
+can=[0,1,2,3].filter(n=>{const k=P[t][n];return k<0?die==6:k+die<=56});draw();
+if(!can.length){say(`rolled ${die}, no move`);return later(()=>turn(),900)}
+say(`rolled <b>${die}</b>. ${bot()?'':'Tap a highlighted token.'}`);
+if(bot())later(()=>{const score=n=>{const k=P[t][n],to=k<0?0:k+die;return (hits(to).length?100:0)+(to==56?80:0)+(k<0?60:0)+to};move(can.sort((a,b)=>score(b)-score(a))[0])},700)}
+function hits(to){if(to>50)return[];const s=(to+t*13)%52;if(safe.includes(s))return[];const h=[];P.forEach((p,c)=>c!=t&&p.forEach((k,n)=>{if(k>=0&&k<51&&(k+c*13)%52==s)h.push([c,n])}));return h}
+function move(n){const k=P[t][n],to=k<0?0:k+die,h=hits(to);can=[];let s=k<0?0:k+1;
+const step=()=>{P[t][n]=s;draw();sfx(300+s*8,.05);if(s<to){s++;return later(step,130)}
+if(h.length){h.forEach(([c,m])=>P[c][m]=-1);draw();sfx(110,.3);buzz(120);pop('💥 Goti out!')}
+if(P[t].every(v=>v==56)){done=true;if(!bot())party();rec('Ludo',NAME[t]+(bot()?' (computer)':'')+' won');return say('wins the game!')}
+later(()=>turn(die==6||h.length||to==56),400)};step()}
+$('r').onclick=roll;
+$('cv').onclick=e=>{if(done||bot()||!can.length)return;const b=e.target.getBoundingClientRect(),a=(e.clientX-b.left)*450/b.width,c=(e.clientY-b.top)*450/b.height;const d=n=>{const[u,v]=xy(t,n);return Math.hypot(u-a,v-c)};const n=[...can].sort((i,j)=>d(i)-d(j))[0];if(d(n)<45)move(n)};
+turn(true)}
+
+let ren;
+function cricket(){
+if(!window.THREE)return page('Cricket','<div class="box">3D could not load. Check your internet and reopen.</div>');
+const TEAMS={India:0x1e5bd8,Australia:0xf2c218,England:0xd92b3a,'South Africa':0x14804a},o={team:'India',overs:2};
+const setup=()=>{page('Match setup','<div class="box">Your team<br>'+Object.keys(TEAMS).map(k=>`<button class="${o.team==k?'':'alt'}" data-t="${k}">${k}</button>`).join('')+'</div><div class="box">Overs<br>'+[2,5,10].map(v=>`<button class="${o.overs==v?'':'alt'}" data-o="${v}">${v}</button>`).join('')+'</div><button id="go">Toss the coin</button>',cricket);
+app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{o.team=b.dataset.t;setup()});app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{o.overs=+b.dataset.o;setup()});
+$('go').onclick=()=>{if(R(2))return match3d(o,TEAMS,R(2)==0);page('You won the toss','<button id="a">Bat first</button><button id="b">Bowl first</button>',cricket);$('a').onclick=()=>match3d(o,TEAMS,true);$('b').onclick=()=>match3d(o,TEAMS,false)}};setup()}
+function match3d(o,TEAMS,batting){
+const rival=Object.keys(TEAMS).filter(k=>k!=o.team)[R(3)];
+page(o.team+' v '+rival,'<div class="box" id="sc"></div><div id="v"></div><div class="box" id="c"></div><div class="meter" id="mt" hidden><i id="mk"></i></div><div id="ctl"></div>',cricket);
+const T=THREE,W=$('v').clientWidth,H=Math.min(440,W*1.1);
+ren=ren||new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(2,devicePixelRatio));ren.setSize(W,H);const el=ren.domElement;el.style.cssText=`width:100%;height:${H}px;border-radius:14px;touch-action:none`;$('v').append(el);
+const sc=new T.Scene();sc.background=new T.Color(0x0a1238);const cam=new T.PerspectiveCamera(55,W/H,.1,300);
+sc.add(new T.HemisphereLight(0xffffff,0x335533,.9));const sun=new T.DirectionalLight(0xffffff,.6);sun.position.set(10,20,10);sc.add(sun);
+const add=(geo,col,x,y,z,par=sc)=>{const m=new T.Mesh(geo,new T.MeshLambertMaterial({color:col}));m.position.set(x,y,z);par.add(m);return m};
+for(let i=8;i>0;i--)add(new T.CircleGeometry(i*5.5,48),i%2?0x2f9148:0x38a552,0,(8-i)*.004,0).rotation.x=-Math.PI/2;
+add(new T.BoxGeometry(3.6,.08,20),0xd9b77c,0,.04,-1);[6.8,-8.8].forEach(z=>add(new T.BoxGeometry(3.6,.02,.1),0xffffff,0,.1,z));
+add(new T.TorusGeometry(40,.15,6,80),0xffffff,0,.2,0).rotation.x=Math.PI/2;
+const cv=document.createElement('canvas');cv.width=1024;cv.height=128;const cx=cv.getContext('2d');cx.fillStyle='#232b55';cx.fillRect(0,0,1024,128);for(let i=0;i<2600;i++){cx.fillStyle=['#ff6b6b','#ffd23f','#6bd5ff','#fff','#ff9f43'][i%5];cx.fillRect(R(1024),R(128),5,6)}
+const tx=new T.CanvasTexture(cv);tx.wrapS=T.RepeatWrapping;tx.repeat.x=3;sc.add(new T.Mesh(new T.CylinderGeometry(50,44,10,64,1,true),new T.MeshBasicMaterial({map:tx,side:T.BackSide})).translateY(5));
+[[-32,-32],[32,-32],[-42,12],[42,12]].forEach(([a,b])=>{add(new T.CylinderGeometry(.3,.4,18),0x999999,a,9,b);add(new T.BoxGeometry(5,2,.5),0xffffee,a,18,b).material.emissive.set(0xffffcc)});
+const man=(col,x,z)=>{const g=new T.Group();g.position.set(x,0,z);sc.add(g);[-.18,.18].forEach(a=>add(new T.CylinderGeometry(.13,.11,.9),0xf4f4f4,a,.45,0,g));add(new T.CylinderGeometry(.36,.27,.85,10),col,0,1.32,0,g);add(new T.SphereGeometry(.24,14,12),0xc98d63,0,2,0,g);add(new T.SphereGeometry(.27,14,8,0,6.3,0,1.6),col,0,2.04,0,g);[-.45,.45].forEach(a=>add(new T.CylinderGeometry(.08,.08,.8),col,a,1.3,0,g));return g};
+const mine=TEAMS[o.team],theirs=TEAMS[rival],batter=man(0,-.75,7),bowler=man(0,.8,-13),keeper=man(0,0,11),other=man(0,1.7,-7.5);
+const paint=(g,c)=>g.children.slice(2).forEach((m,i)=>i!=1&&m.material&&m.material.color.set(c));
+const F=[[-18,-4],[18,-4],[-10,-24],[10,-24],[0,-33],[-26,14],[26,14]].map(([a,b])=>man(0,a,b));
+const bat=new T.Group();bat.position.set(.4,1.35,0);batter.add(bat);add(new T.BoxGeometry(.2,1.1,.08),0xe8c27a,.15,-.7,0,bat);
+const stumps=[7.9,-9.6].flatMap(z=>[-.2,0,.2].map(a=>add(new T.CylinderGeometry(.04,.04,1),0xffe9a8,a,.55,z)));
+const ball=add(new T.SphereGeometry(.14,12,10),0xd91f2b,.8,1.6,-11);ball.material.emissive.set(0x550000);
+let runs=0,wk=0,balls=0,target=0,inn=1,over=[],ph='idle',t0=0,dur=1,type='Pace',line=0,q=0,loft=false,tap=null,fly=null,swing=0,meter=false,mp=0;
+const hud=()=>{$('sc').innerHTML=`<b>${batting?o.team:rival} ${runs}/${wk}</b> (${balls/6|0}.${balls%6}/${o.overs})${target?` need ${Math.max(0,target-runs)} off ${o.overs*6-balls}`:''}<br>This over: ${over.join(' ')||'-'}`};
+const say=s=>$('c').textContent=s,btns=list=>{$('ctl').innerHTML='';list.forEach(([s,f,c])=>{const b=document.createElement('button');b.textContent=s;b.onclick=f;if(c)b.className=c;$('ctl').append(b)})};
+const reset=()=>{F.forEach(f=>f.userData.isVector3&&f.position.copy(f.userData));paint(batter,batting?mine:theirs);paint(other,batting?mine:theirs);[bowler,keeper,...F].forEach(g=>paint(g,batting?theirs:mine));ball.position.set(.8,1.6,-11);bowler.position.z=-13;stumps.forEach((s,i)=>{s.rotation.set(0,0,0);s.position.y=.55;s.position.z=i<3?7.9:-9.6});bat.rotation.set(0,0,.3);fly=null;tap=null;swing=0};
+const ready=()=>{reset();ph='idle';hud();if(batting){say('Swipe as the ball reaches you: left, straight or right.');btns([['Face ball',()=>start(['Pace','Pace','Spin','Yorker'][R(4)])],[loft?'Shot: Lofted':'Shot: Ground',()=>{loft=!loft;ready()},'alt']])}else{say('Choose your delivery.');btns(['Pace','Spin','Yorker'].map(s=>[s,()=>{type=s;meter=true;$('mt').hidden=false;say('Release in the green.');btns([['Release',()=>{meter=false;q=1-Math.abs(mp-50)/50;$('mt').hidden=true;start(type)}]])}]))}};
+const start=s=>{type=s;line=(Math.random()-.5)*(batting?.9:1.6*(1-q));dur=({Pace:.95,Spin:1.4,Yorker:.85})[s]*(hard?.85:1.1);ph='run';t0=performance.now();btns([]);say(s+' coming...')};
+let down=null;el.onpointerdown=e=>{if(batting&&(ph=='ball'||ph=='run'))down={x:e.clientX,y:e.clientY,t:performance.now()}};
+el.onpointerup=e=>{if(!down||tap||ph!='ball'&&ph!='run')return;const dx=e.clientX-down.x;tap={t:down.t,a:Math.abs(dx)<30?0:Math.sign(dx)*Math.min(1.3,Math.abs(dx)/80)};swing=performance.now();down=null};
+const result=()=>{let err=999,ang=0,high=loft;if(batting){if(tap){err=Math.abs(tap.t-t0-dur*1000)*(hard?1.3:1);ang=tap.a}}else{high=Math.random()<.4;err=Math.random()*(200+q*(type=='Yorker'?260:160))*(hard?1.15:1);ang=(Math.random()-.5)*2.6;swing=performance.now()}
+let r=0,out='',k=Math.random();
+if(err<70){r=high&&k<.8?6:4}else if(err<140){if(high){if(k<.25)out='Caught!';else r=k<.5?6:k<.75?4:2}else r=[1,2,2,4][R(4)]}else if(err<240){if(k<(high?.5:.12))out='Caught!';else r=R(2)}else if(Math.abs(line)<.35)out='Bowled!';
+const edge=err<240;if(out){r=0;wk++}runs+=r;balls++;over.push(out?'W':r);
+const d=r==6?48:r==4?40:out=='Caught!'?24:r?10+r*7:6;
+if(out=='Bowled!')stumps.slice(0,3).forEach((s,i)=>{s.rotation.set(-1,0,(i-1)*.9);s.position.y=.3;s.position.z=8.6});
+fly={t:performance.now(),x:edge?Math.sin(ang)*d:line,z:edge?7-Math.cos(ang)*d:11,h:r==6?14:out=='Caught!'?9:.4};ph='fly';
+if(out=='Caught!'){const f=F.reduce((a,b)=>Math.hypot(b.position.x-fly.x,b.position.z-fly.z)<Math.hypot(a.position.x-fly.x,a.position.z-fly.z)?b:a);fly.f=f}
+const msg=out||(r==6?'SIX!':r==4?'FOUR!':r?r+' run'+(r>1?'s':''):'Dot ball');
+say(msg+(batting&&tap?(err<70?' Perfect timing.':err<140?' Good timing.':' Poor timing.'):''));if(out||r>=4)pop((out?'☝️ ':'🔥 ')+msg);sfx(out?120:250+r*130,.25);buzz(out?200:40);hud();later(after,1900)};
+const after=()=>{if(balls%6==0)over=[];const chased=target&&runs>=target;if(wk<3&&balls<o.overs*6&&!chased)return ready();hud();ph='idle';
+if(inn==1){say(`Innings over. Target ${runs+1}.`);return btns([['Start second innings',()=>{target=runs+1;inn=2;batting=!batting;runs=wk=balls=0;over=[];ready()}]])}
+const tie=runs==target-1,won=chased==batting&&!tie,res=tie?'Tied':won?'Won':'Lost';say(tie?'Match tied!':won?`${o.team} wins!`:`${rival} wins.`);if(won)party();rec('Cricket',`${o.team} ${res.toLowerCase()} v ${rival}, ${o.overs} overs, ${target-1} & ${runs}`);btns([['New match',cricket]])};
+const g=gen,look=new T.Vector3(0,.5,-2),want=new T.Vector3();
+const loop=now=>{if(g!==gen)return;requestAnimationFrame(loop);now=performance.now();
+if(meter){mp=Math.abs((now*(hard?.17:.12))%200-100);$('mk').style.left=mp+'%'}
+want.set(0,.5,-2);
+if(ph=='run'){const u=(now-t0)/1100;bowler.position.z=-13+Math.min(1,u)*4.5;bowler.position.y=Math.abs(Math.sin(u*14))*.18;ball.position.set(.8,1.7,bowler.position.z);if(u>=1){ph='ball';t0=now}}
+else if(ph=='ball'){const u=(now-t0)/(dur*1000),b=type=='Yorker'?.92:.65;ball.position.set(.8+(line-.8)*u+(type=='Spin'&&u>b?(u-b)*1.4:0),u<b?2.4*(1-(u/b)**2)+.14:.14+(type=='Yorker'?.2:1)*Math.sin((u-b)/(1-b)*1.57),-8.5+u*15.5);
+if(u>(tap||!batting?1:1.3))result()}
+else if(ph=='fly'){const u=Math.min(1,(now-fly.t)/1300);ball.position.set(line+(fly.x-line)*u,.7*(1-u)+.14+Math.sin(u*Math.PI)*fly.h+(fly.f?1.6*u:0),7+(fly.z-7)*u);if(fly.f){fly.f.position.x+=(fly.x-fly.f.position.x)*.05;fly.f.position.z+=(fly.z-fly.f.position.z)*.05}want.lerp(ball.position,.75)}
+const s=(now-swing)/350;if(swing&&s<1)bat.rotation.set(-Math.sin(s*3.14)*2.2,0,.3+Math.sin(s*3.14)*1.2);
+look.lerp(want,.08);cam.position.set(look.x*.25,5.2,16.5);cam.lookAt(look);ren.render(sc,cam)};
+F.forEach(f=>f.userData=f.position.clone());ready();requestAnimationFrame(loop)}
+
+addEventListener('keydown',e=>{if(onKey){e.preventDefault();onKey(e.key)}});
+menu();
+</script></body></html>
